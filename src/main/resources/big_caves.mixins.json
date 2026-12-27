@@ -4,6 +4,9 @@
   "package": "net.sqyd.big_caves.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BasalDeepCavesMixin",
+    "NoiseBasedChunkGeneratorMixin",
+    "BasalTilesMixin"
   ],
   "client": [
   ],

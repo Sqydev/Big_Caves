@@ -1,63 +1,60 @@
 package net.sqyd.big_caves;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+public final class Config {
+    public static final ModConfigSpec SPEC;
 
-// An example config class. This is not required, but it's a good idea to have one to keep your config organized.
-// Demonstrates how to use Neo's config APIs
-@EventBusSubscriber(modid = Big_caves.MODID, bus = EventBusSubscriber.Bus.MOD)
-public class Config
-{
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec.DoubleValue FEATURE_SCALE;
+    public static final ModConfigSpec.DoubleValue PILLAR_STRETCH_Y;
+    public static final ModConfigSpec.DoubleValue OPENNESS;
+    public static final ModConfigSpec.DoubleValue PILLAR_THRESHOLD;
+    public static final ModConfigSpec.DoubleValue PILLAR_AMOUNT;
+    public static final ModConfigSpec.IntValue BOOST_START_Y;
+    public static final ModConfigSpec.IntValue BOOST_FULL_Y;
+    public static final ModConfigSpec.BooleanValue DISABLE_AQUIFERS;
+    public static final ModConfigSpec.IntValue DEEP_VIEW_MARGIN_SECTIONS;
 
-    private static final ModConfigSpec.BooleanValue LOG_DIRT_BLOCK = BUILDER
-            .comment("Whether to log the dirt block on common setup")
-            .define("logDirtBlock", true);
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
-    private static final ModConfigSpec.IntValue MAGIC_NUMBER = BUILDER
-            .comment("A magic number")
-            .defineInRange("magicNumber", 42, 0, Integer.MAX_VALUE);
+        builder.comment(
+                "=== BIG caves config(the basal add-on) ==="
+        );
 
-    public static final ModConfigSpec.ConfigValue<String> MAGIC_NUMBER_INTRODUCTION = BUILDER
-            .comment("What you want the introduction message to be for the magic number")
-            .define("magicNumberIntroduction", "The magic number is... ");
+        builder.push("caves");
+        builder.comment("How many times larger than vanilla the cave chambers and pillars are.");
+        FEATURE_SCALE = builder.defineInRange("featureScale", 16.0D, 1.0D, 200.0D);
 
-    // a list of strings that are treated as resource locations for items
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_STRINGS = BUILDER
-            .comment("A list of items to log on common setup.")
-            .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), Config::validateItemName);
+        builder.comment("Extra vertical stretch of cave noise.");
+        PILLAR_STRETCH_Y = builder.defineInRange("pillarStretchY", 2.0D, 0.25D, 10.0D);
 
-    static final ModConfigSpec SPEC = BUILDER.build();
+        builder.comment("How open the caverns are.");
+        OPENNESS = builder.defineInRange("openness", 0.4D, -1.0D, 2.0D);
 
-    public static boolean logDirtBlock;
-    public static int magicNumber;
-    public static String magicNumberIntroduction;
-    public static Set<Item> items;
+        builder.comment("Pillar noise cutoff. Lower = more pillars.");
+        PILLAR_THRESHOLD = builder.defineInRange("pillarThreshold", 0.25D, -0.5D, 0.9D);
 
-    private static boolean validateItemName(final Object obj)
-    {
-        return obj instanceof String itemName && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(itemName));
-    }
+        builder.comment("Guessss.");
+        PILLAR_AMOUNT = builder.defineInRange("pillarAmount", 1.0D, 0.0D, 4.0D);
+        builder.pop();
 
-    @SubscribeEvent
-    static void onLoad(final ModConfigEvent event)
-    {
-        logDirtBlock = LOG_DIRT_BLOCK.get();
-        magicNumber = MAGIC_NUMBER.get();
-        magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();
+        builder.push("depth");
+        builder.comment("Y level where the giant cave starts blending in. Above this stays vanilla.");
+        BOOST_START_Y = builder.defineInRange("boostStartY", 220, -30000000, 30000000);
 
-        // convert the list of strings into a set of items
-        items = ITEM_STRINGS.get().stream()
-                .map(itemName -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemName)))
-                .collect(Collectors.toSet());
+        builder.comment("Y level where the giant cave reaches full strength. Below this stays full strength.");
+        BOOST_FULL_Y = builder.defineInRange("boostFullY", 100, -30000000, 30000000);
+        builder.pop();
+
+        builder.push("water");
+        builder.comment("Disable aquifers(cave water/lava). Makes huge caves actually empty instead of flooded oceans.");
+        DISABLE_AQUIFERS = builder.define("disableAquifers", true);
+        builder.pop();
+
+        builder.comment("Vertical half-window (in 16-block sections) around the player for deep tile streaming and rendering.");
+        DEEP_VIEW_MARGIN_SECTIONS = builder.defineInRange("deepViewMarginSections", 48, 12, 200);
+
+        SPEC = builder.build();
     }
 }
