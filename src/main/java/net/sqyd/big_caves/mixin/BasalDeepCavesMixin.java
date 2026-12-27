@@ -107,6 +107,8 @@ public class BasalDeepCavesMixin {
                 )
         );
 
-        return DensityFunctions.lerp(smooth, original, carved);
+        DensityFunction transition = DensityFunctions.lerp(smooth, original, carved);
+        DensityFunction above = DensityFunctions.rangeChoice(depth, Double.NEGATIVE_INFINITY, 1.0E-7D, original, transition);
+        return DensityFunctions.rangeChoice(depth, 1.0D, Double.POSITIVE_INFINITY, carved, above);
     }
 }

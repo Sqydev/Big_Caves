@@ -10,6 +10,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -32,57 +33,61 @@ public class Big_caves  {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<UUID, Boolean> DEEP_SKY_STATES = new HashMap<>();
 
-    public Big_caves(IEventBus modEventBus, ModContainer modContainer)  {
-<<<<<<< HEAD
-=======
-        if(Config.BASAL_OPTS_THINGS.get()) {
-            int terrainThreads = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 4));
-            setIfAbsent("basal.terrainthreads", Integer.toString(terrainThreads));
-            setIfAbsent("basal.rescanticks", "10");
-            setIfAbsent("basal.nodeepsprings", "true");
-            setIfAbsent("basal.noboundaryfluids", "true");
-            setIfAbsent("basal.nowake", "true");
-            if (Runtime.getRuntime().maxMemory() >= 6L * 1024L * 1024L * 1024L) {
-                setIfAbsent("basal.nbrcache", "8192");
-            }
-        }
+    private static boolean requireOnClient = true;
+
+    public Big_caves(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+
+        modEventBus.addListener(Big_caves::onConfigLoading);
+        modEventBus.addListener(Big_caves::registerPayloads);
 
         if(FMLLoader.getDist().isClient()) {
             ClientDeepSky.init();
         }
 
-        modEventBus.addListener(Big_caves::registerPayloads);
->>>>>>> 8b8f7a1 (Custom skybox, opts, config, and all!)
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-
         NeoForge.EVENT_BUS.register(this);
     }
 
-<<<<<<< HEAD
-=======
+    private static void onConfigLoading(ModConfigEvent.Loading event) {
+        if(event.getConfig().getSpec() != Config.SPEC) {
+            return;
+        }
+
+        requireOnClient = Config.REQUIRE_ON_CLIENT.get();
+
+        if(Config.BASAL_OPTS_THINGS.get()) {
+            int terrainThreads = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 4));
+
+            setIfAbsent("basal.terrainthreads", Integer.toString(terrainThreads));
+            setIfAbsent("basal.rescanticks", "10");
+            setIfAbsent("basal.nowake", "true");
+
+            if(Runtime.getRuntime().maxMemory() >= 6L * 1024L * 1024L * 1024L) {
+                setIfAbsent("basal.nbrcache", "8192");
+            }
+        }
+        if(Config.DISABLE_LIQUID_POCKETS.get()) {
+            setIfAbsent("basal.noboundaryfluids", "true");
+            setIfAbsent("basal.nodeepsprings", "true");
+        }
+    }
+
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        if (!Config.REQUIRE_ON_CLIENT.get()) {
-            event.registrar("1").optional().playToClient(
-                    DeepSkyStatePayload.TYPE,
-                    DeepSkyStatePayload.STREAM_CODEC,
-                    (payload, context) -> {
-                        if (FMLLoader.getDist().isClient()) {
-                            ClientDeepSky.set(payload.deep());
-                        }
-                    }
-            );
+        var registrar = event.registrar("1");
+
+        if(!requireOnClient) {
+            registrar = registrar.optional();
         }
-        else {
-            event.registrar("1").playToClient(
-                    DeepSkyStatePayload.TYPE,
-                    DeepSkyStatePayload.STREAM_CODEC,
-                    (payload, context) -> {
-                        if (FMLLoader.getDist().isClient()) {
-                            ClientDeepSky.set(payload.deep());
-                        }
+
+        registrar.playToClient(
+                DeepSkyStatePayload.TYPE,
+                DeepSkyStatePayload.STREAM_CODEC,
+                (payload, context) -> {
+                    if(FMLLoader.getDist().isClient()) {
+                        ClientDeepSky.set(payload.deep());
                     }
-            );
-        }
+                }
+        );
     }
 
     private static void setIfAbsent(String key, String value) {
@@ -92,7 +97,7 @@ public class Big_caves  {
     }
 
     private static void syncDeepSky(ServerPlayer player) {
-        boolean deep = player.getY() < Config.BOOST_START_Y.get();
+        boolean deep = Config.BOOST_START_Y.get() <= 80 ? player.getY() < Config.BOOST_START_Y.get() : player.getY() < 80;
         Boolean previous = DEEP_SKY_STATES.put(player.getUUID(), deep);
         if((previous == null || previous != deep) && player.connection.hasChannel(DeepSkyStatePayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, new DeepSkyStatePayload(deep));
@@ -131,7 +136,6 @@ public class Big_caves  {
         DEEP_SKY_STATES.clear();
     }
 
->>>>>>> 8b8f7a1 (Custom skybox, opts, config, and all!)
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event)  {
         LOGGER.info("HEY! >:)");
