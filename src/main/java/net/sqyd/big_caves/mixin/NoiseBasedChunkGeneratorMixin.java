@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class NoiseBasedChunkGeneratorMixin {
     @Inject(method = "createFluidPicker", at = @At("HEAD"), cancellable = true)
     private static void big_caves$noAquifers(NoiseGeneratorSettings settings, CallbackInfoReturnable<Aquifer.FluidPicker> cir) {
-        if (!Config.DISABLE_AQUIFERS.get()) {
+        if(!Config.DISABLE_WCAVES.get()) {
             return;
         }
 

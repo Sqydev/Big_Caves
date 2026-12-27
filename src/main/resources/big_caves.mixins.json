@@ -5,10 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BasalDeepCavesMixin",
+    "BasalDeepOceansMixin",
+    "NoiseBasedAquiferMixin",
     "NoiseBasedChunkGeneratorMixin",
     "BasalTilesMixin"
   ],
   "client": [
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

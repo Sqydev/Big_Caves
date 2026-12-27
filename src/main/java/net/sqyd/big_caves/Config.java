@@ -12,8 +12,10 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue PILLAR_AMOUNT;
     public static final ModConfigSpec.IntValue BOOST_START_Y;
     public static final ModConfigSpec.IntValue BOOST_FULL_Y;
-    public static final ModConfigSpec.BooleanValue DISABLE_AQUIFERS;
-    public static final ModConfigSpec.IntValue DEEP_VIEW_MARGIN_SECTIONS;
+    public static final ModConfigSpec.BooleanValue DISABLE_WCAVES;
+    public static final ModConfigSpec.BooleanValue DISABLE_LAKES;
+    public static final ModConfigSpec.BooleanValue REQUIRE_ON_CLIENT;
+    public static final ModConfigSpec.BooleanValue BASAL_OPTS_THINGS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -47,13 +49,24 @@ public final class Config {
         BOOST_FULL_Y = builder.defineInRange("boostFullY", 100, -30000000, 30000000);
         builder.pop();
 
-        builder.push("water");
-        builder.comment("Disable aquifers(cave water/lava). Makes huge caves actually empty instead of flooded oceans.");
-        DISABLE_AQUIFERS = builder.define("disableAquifers", true);
+        builder.push("liquids");
+        builder.comment("Disable water caves.");
+        DISABLE_WCAVES = builder.define("disableWcaves", true);
+
+        builder.comment("Disable lakes bellow \"boostStartY\". HUGE performance boost if true");
+        DISABLE_LAKES = builder.define("disableLakes", true);
         builder.pop();
 
+<<<<<<< HEAD
         builder.comment("Vertical half-window (in 16-block sections) around the player for deep tile streaming and rendering.");
         DEEP_VIEW_MARGIN_SECTIONS = builder.defineInRange("deepViewMarginSections", 48, 12, 200);
+=======
+        builder.comment("Require this mod on client SIDE(adds all black skybox underground)");
+        REQUIRE_ON_CLIENT = builder.define("requireOnClient", false);
+
+        builder.comment("Adds some basal options and stuff like that, enable if your server has skill issues");
+        BASAL_OPTS_THINGS = builder.define("fastBasal", false);
+>>>>>>> 8b8f7a1 (Custom skybox, opts, config, and all!)
 
         SPEC = builder.build();
     }
