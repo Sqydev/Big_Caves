@@ -11,7 +11,6 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue PILLAR_THRESHOLD;
     public static final ModConfigSpec.DoubleValue PILLAR_AMOUNT;
     public static final ModConfigSpec.IntValue BOOST_START_Y;
-    public static final ModConfigSpec.IntValue BOOST_FULL_Y;
     public static final ModConfigSpec.BooleanValue DISABLE_WCAVES;
     public static final ModConfigSpec.BooleanValue DISABLE_LAKES;
     public static final ModConfigSpec.BooleanValue DISABLE_LIQUID_POCKETS;
@@ -43,11 +42,8 @@ public final class Config {
         builder.pop();
 
         builder.push("depth");
-        builder.comment("Y level where the giant cave starts blending in. Above this stays vanilla.");
-        BOOST_START_Y = builder.defineInRange("boostStartY", 220, -30000000, 30000000);
-
-        builder.comment("Y level where the giant cave reaches full strength. Below this stays full strength.");
-        BOOST_FULL_Y = builder.defineInRange("boostFullY", 100, -30000000, 30000000);
+        builder.comment("Y level where caves switch to the giant custom caves. Above this stays vanilla.");
+        BOOST_START_Y = builder.defineInRange("boostStartY", -64, -30000000, 30000000);
         builder.pop();
 
         builder.push("liquids");
